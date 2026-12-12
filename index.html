@@ -387,14 +387,14 @@ function stageCfg(){st=sn==6?2:sn%3;lp=sn>=3?1:0}
 function beginStage(){stT=0;spawnT=2.2;bosses=[];banner('스테이지 '+(sn+1)+(sn==3?' · 옆으로 날아라!':sn==6?' · 최종 보스!':''),'#fff',H*.4,2.2)}
 
 function spawnWave(){
- const pool=POOL[Math.min(sn,6)],m=pool[Math.floor(Math.random()*pool.length)],hp=1+Math.floor(lvl()/2);let k=Math.floor(Math.random()*5);if(k==3&&m>=4&&m<=6)k=0;
+ const pool=POOL[Math.min(sn,6)],m=pool[Math.floor(Math.random()*pool.length)],hp=Math.round((2+lvl()*.8)*(diff?1:.85));let k=Math.floor(Math.random()*5);if(k==3&&m>=4&&m<=6)k=0;
  const fix=o=>{const q=o.m;if(o.big)return o;if(q==4){o.type='sine';o.x0=o.x;o.amp=40;o.f=4.5;o.vy=115}else if(q==5){o.type='buzz';o.vy=70}else if(q==6){o.type='dash'}else if(q==7){o.vy=Math.min(o.vy,75);o.hp+=1}else if(q==8){o.vy=Math.min(o.vy,50);o.hp=o.hp*2+1;o.s=24}return o};
  const add=o=>E.push(fix(Object.assign({s:20,hp,pts:100,t:0,ft:1+Math.random()*2,m,type:'down',vx:0,vy:120,hit:0},o)));
  if(k==0){const x=40+Math.random()*(W-80);for(let i=0;i<5;i++)add({x,y:-30-i*48})}
  else if(k==1){const g=Math.min(62,W/6);for(let i=0;i<5;i++)add({x:W/2+(i-2)*g,y:-30-Math.abs(i-2)*40,vy:100})}
  else if(k==2){const x0=70+Math.random()*(W-140);for(let i=0;i<4;i++)add({x:x0,x0,y:-30-i*58,type:'sine',vy:95,amp:Math.min(60,W/7),f:2.2})}
  else if(k==3){const L=Math.random()<.5,y=70+Math.random()*90;for(let i=0;i<5;i++)add({x:L?-30-i*48:W+30+i*48,y,type:'sweep',vx:L?150:-150,vy:35})}
- else add({x:60+Math.random()*(W-120),y:-40,s:30,hp:hp*7,pts:600,vy:55,big:1,m:3});
+ else add({x:60+Math.random()*(W-120),y:-40,s:30,pts:600,vy:55,big:1,m:3,hp:hp*5});
 }
 function mkBoss(id,x,f){const hp=[320,440,560][id]*(diff?1:.6)*(1+lp*.7)*f;return{boss:1,id,x,home:x,y:-100-id*30,s:sn==6?42:50,hp,max:hp,t:0,mt:id*2,ft:1.6+id*.8,pat:0,act:null,at:0,sub:0,hit:0,sp:sn==6?.62:1}}
 function spawnBoss(){
@@ -558,14 +558,14 @@ function weapons(dt){
    return}
   wt[id]-=dt;if(wt[id]>0)return;
   if(id==0){const q=lv-1;wt[id]=L?.14-q*.015:.22-q*.02;const sc=1+q*.18;
-   if(L)B.push({x:m.x-8,y:m.y-s,vx:-120,vy:-600,d:1+q*.35,L:1,hm:1,sc},{x:m.x+8,y:m.y-s,vx:120,vy:-600,d:1+q*.35,L:1,hm:1,sc});
-   else B.push({x:m.x,y:m.y-s,vx:0,vy:-600,d:.45+q*.15,L:0,hm:1,sc});
+   if(L)B.push({x:m.x-8,y:m.y-s,vx:-120,vy:-600,d:.7+q*.2,L:1,hm:1,sc},{x:m.x+8,y:m.y-s,vx:120,vy:-600,d:.7+q*.2,L:1,hm:1,sc});
+   else B.push({x:m.x,y:m.y-s,vx:0,vy:-600,d:.35+q*.1,L:0,hm:1,sc});
   }else{wt[id]=L?.3:.45;const n=(L?[2,3,3,4,5]:[1,1,1,2,2])[lv-1],g=L?.1:.12;
    for(let i=0;i<n;i++){const a=(i-(n-1)/2)*g;B.push({x:m.x,y:m.y-s,vx:Math.sin(a)*620,vy:-Math.cos(a)*620,d:L?2.4:.9,L:L?1:0,arrow:1,hits:[]})}
   }
  });
 }
-function desc(id,lv){return id==0?'유도 지우개 위력 '+Math.round((1+(lv-1)*.35)*100)+'% · 더 크고 빠르게':id==1?'연필 '+[2,3,3,4,5][lv-1]+'자루':['','반사 물감 2줄','물감이 더 굵고 세게','반사 물감 4줄'][lv-1]}
+function desc(id,lv){return id==0?'유도 지우개 위력 '+Math.round((.7+(lv-1)*.2)/.7*100)+'% · 더 크고 빠르게':id==1?'연필 '+[2,3,3,4,5][lv-1]+'자루':['','반사 물감 2줄','물감이 더 굵고 세게','반사 물감 4줄'][lv-1]}
 function openChoice(){
  const o=$('opts');o.innerHTML='';let any=0;
  HER.forEach((hh,id)=>{
