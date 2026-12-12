@@ -90,7 +90,8 @@ h3{margin:6px 0 0;font-size:18px;font-weight:400;color:#bcd0ff}
  <p id="reach"></p>
  <p id="best"></p>
  <p id="mvp"></p>
- <button id="again" class="big">다시 하기</button>
+ <button id="again4" class="big hide" style="background:#5fd3ff;box-shadow:0 5px 0 #2a8fb8">4스테이지부터 다시 하기</button>
+ <button id="again" class="big">처음부터 다시 하기</button>
  <button id="back" class="ghost">처음 화면</button>
 </div>
 </div>
@@ -347,7 +348,7 @@ const K=()=>(diff?1:.6)*(1+lp*.35),V=()=>(diff?1:.82)*(1+lp*.12),lvl=()=>st+1+lp
 function aim(e,o){return Math.atan2(P.y-e.y,P.x-e.x)+(o||0)}
 function shot(x,y,a,sp,o){EB.push(Object.assign({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:6,k:'dot'},o||{}))}
 
-function start(skip){
+function start(skip,f4){
  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
  hz=false;resize();isl=[];cl=[];dash=[];initBg();
  P={x:W/2,y:H-170,s:22,inv:2.5};hist=[];for(let i=0;i<GAP*3+4;i++)hist.push({x:P.x,y:P.y+i*3});
@@ -355,7 +356,7 @@ function start(skip){
  wl=[1,1,1];paused=false;$('pick').classList.add('hide');score=0;bombs=diff?2:3;t=0;sn=0;st=0;lp=0;bosses=[];ending=null;flash=0;shake=0;mk=0;pity=0;trio=null;cleared=0;hc='';
  $('setup').classList.add('hide');$('over').classList.add('hide');$('hud').classList.remove('hide');
  hz=false;stageCfg();running=true;
- if(skip){tut=null;$('tut').classList.add('hide');beginStage()}else{tut={step:0,t:0,d:0,px:P.x,py:P.y};$('tut').classList.remove('hide');tutGo(0)}
+ if(skip){tut=null;$('tut').classList.add('hide');if(f4){sn=3;stageCfg();hz=true;setMode();party=[0,1,2]}beginStage()}else{tut={step:0,t:0,d:0,px:P.x,py:P.y};$('tut').classList.remove('hide');tutGo(0)}
 }
 function setMode(){
  resize();isl=[];cl=[];dash=[];initBg();
@@ -485,7 +486,7 @@ function startEnding(){
 function finishEnding(){
  running=false;ending=null;score+=10000;
  if(score>best){best=score;try{localStorage.setItem('wk1945best',best)}catch(e){}}
- $('ot').textContent='엔딩 성공!';$('fs').textContent=score.toLocaleString();
+ $('ot').textContent='엔딩 성공!';$('again4').classList.add('hide');$('fs').textContent=score.toLocaleString();
  $('reach').textContent='지혜반 3총사가 7스테이지를 모두 깼어요!';
  $('best').textContent='최고 점수 '+best.toLocaleString();
  $('mvp').textContent='물리친 괴물 '+mk+'마리 · 이긴 보스 '+cleared+'명';
@@ -539,7 +540,7 @@ function gameOver(){
  running=false;trio=null;paused=false;tut=null;$('tut').classList.add('hide');$('pick').classList.add('hide');
  if(score>best){best=score;try{localStorage.setItem('wk1945best',best)}catch(e){}}
  $('fs').textContent=score.toLocaleString();
- $('ot').textContent='게임 끝!';$('reach').textContent='스테이지 '+(sn+1)+'까지 왔어요';
+ $('ot').textContent='게임 끝!';$('again4').classList.toggle('hide',sn<3);$('reach').textContent='스테이지 '+(sn+1)+'까지 왔어요';
  $('best').textContent='최고 점수 '+best.toLocaleString();
  $('mvp').textContent='물리친 괴물 '+mk+'마리 · 이긴 보스 '+cleared+'명';
  $('hud').classList.add('hide');setTimeout(()=>{if(!running)$('over').classList.remove('hide')},900);
@@ -847,7 +848,7 @@ cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercance
 $('bomb').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();bomb()});
 $('swap').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();swap()});
 $('snd').addEventListener('click',()=>{mute=!mute;$('snd').textContent=mute?'소리 켜기':'소리 끄기'});
-$('go').addEventListener('click',()=>start(false));$('again').addEventListener('click',()=>start(true));
+$('go').addEventListener('click',()=>start(false));$('again').addEventListener('click',()=>start(true));$('again4').addEventListener('click',()=>start(true,true));
 $('skip').addEventListener('click',()=>{if(!tut)return;IT=[];E=E.filter(e=>!e.calm);tutEnd()});
 $('back').addEventListener('click',()=>{$('over').classList.add('hide');$('setup').classList.remove('hide')});
 document.querySelectorAll('.diff button').forEach(b=>b.addEventListener('click',()=>{diff=+b.dataset.d;document.querySelectorAll('.diff button').forEach(x=>x.classList.toggle('on',x==b))}));
